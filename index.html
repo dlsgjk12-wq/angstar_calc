@@ -3,456 +3,498 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>앙상블 스타즈 재화 계산기</title>
+    <title>앙스타 재화 예측 계산기</title>
+    <!-- Tailwind CSS CDN (v3) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
     <style>
-        body { font-family: 'Malgun Gothic', sans-serif; background-color: #f4f7f6; color: #333; padding: 20px; margin: 0; }
-        .container { max-width: 600px; margin: 0 auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h2 { text-align: center; color: #00bcd4; margin-bottom: 25px; }
-        
-        .step-panel { display: none; }
-        .step-panel.active { display: block; }
-        
-        .form-group { margin-bottom: 15px; display: flex; flex-direction: column; }
-        label { font-weight: bold; margin-bottom: 5px; color: #555; }
-        input[type="date"], input[type="number"] { padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
-        
-        .pack-selection { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 10px; padding: 15px; margin-bottom: 20px; }
-        .pack-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .pack-title { font-weight: bold; color: #00bcd4; font-size: 15px; margin: 0; }
-        
-        .btn-max-all { background-color: #e0f7fa; color: #00838f; border: 1px solid #00bcd4; padding: 5px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; }
-        .btn-max-all:hover { background-color: #b2ebf2; }
-
-        .count-group { display: flex; flex-direction: column; gap: 12px; }
-        .count-item { display: flex; align-items: center; justify-content: space-between; font-size: 14px; background: #fff; padding: 10px; border-radius: 6px; border: 1px solid #eee; }
-        .count-label { display: flex; flex-direction: column; gap: 2px; }
-        .count-label span.title { font-weight: bold; color: #333; }
-        .count-label span.max-hint { font-size: 11px; color: #e53935; font-weight: bold; }
-        
-        .input-counter { display: flex; align-items: center; gap: 5px; }
-        .input-counter input { width: 50px; padding: 6px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
-        
-        /* 추천 알고리즘 컴포넌트 CSS */
-        .recommend-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 10px; padding: 15px; margin-top: 20px; }
-        .rec-title { font-weight: bold; color: #f57f17; font-size: 15px; margin-bottom: 12px; }
-        
-        /* 예산 초과 체크박스 스타일 */
-        .over-budget-group { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 13px; color: #e65100; font-weight: bold; cursor: pointer; }
-        .over-budget-group input { width: 16px; height: 16px; cursor: pointer; }
-
-        .chip-group { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
-        .chip-label { display: flex; align-items: center; background: white; border: 1px solid #ccc; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        .chip-label input { display: none; }
-        .chip-label.selected { background-color: #f57f17; color: white; border-color: #f57f17; }
-        
-        .btn-recommend { background-color: #ffb300; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; }
-        .btn-recommend:hover { background-color: #ffa000; }
-
-        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
-        button { background-color: #00bcd4; color: white; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; flex: 1; }
-        button:hover { background-color: #0097a7; }
-        button.btn-prev { background-color: #b0bec5; }
-        
-        .notice-banner { background-color: #fff3e0; border: 1px solid #ffe0b2; border-radius: 8px; padding: 12px; margin-bottom: 15px; font-size: 13px; color: #e65100; line-height: 1.5; font-weight: bold; text-align: center; }
-        .result-box { padding: 20px; background-color: #e0f7fa; border-radius: 10px; border-left: 5px solid #00bcd4; }
-        .result-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #006064; border-bottom: 1px solid #b2ebf2; padding-bottom: 5px; }
-        .result-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; }
-        .result-item span.value { font-weight: bold; color: #004d40; }
-        .total-cost { font-size: 18px; font-weight: bold; color: #d32f2f; border-top: 1px dashed #b2ebf2; padding-top: 10px; margin-top: 10px; }
-        
-        .breakdown-box { margin-top: 20px; padding: 15px; background-color: #f9f9f9; border-radius: 10px; border: 1px dashed #ccc; font-size: 13px; color: #555; line-height: 1.6; }
-        .breakdown-title { font-weight: bold; color: #333; margin-bottom: 8px; font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
-        .breakdown-section { margin-bottom: 10px; }
-        .breakdown-section-title { font-weight: bold; color: #00bcd4; margin-bottom: 2px; }
+        body {
+            font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f9ff;
+        }
+        .soft-card { box-shadow: 0 2px 10px 0 rgba(56, 189, 248, 0.08); }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
     </style>
 </head>
-<body>
+<body class="text-slate-700 min-h-screen pb-14">
 
-<div class="container">
-    <h2> 앙스타 재화 예측 계산기</h2>
-    
-    <!-- STEP 1: 날짜 선택 -->
-    <div class="step-panel active" id="step1">
-        <div class="form-group">
-            <label for="startDate">시작 날짜</label>
-            <input type="date" id="startDate">
-        </div>
-        <div class="form-group">
-            <label for="endDate">종료 날짜</label>
-            <input type="date" id="endDate">
-        </div>
-        <div class="btn-group">
-            <button onclick="nextStep(2)">다음 단계로  ➡️</button>
-        </div>
-    </div>
-
-    <!-- STEP 2: 패키지 설정 및 추천 시스템 -->
-    <div class="step-panel" id="step2">
-        <div class="pack-selection">
-            <div class="pack-header">
-                <div class="pack-title">패키지 구매 횟수 설정</div>
-                <button class="btn-max-all" onclick="setAllMax()">슬롯 모두 Max </button>
+    <header class="bg-white/95 backdrop-blur-sm border-b border-sky-100 sticky top-0 z-30">
+        <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center">
+                    <i class="fa-solid fa-calculator text-sm"></i>
+                </span>
+                <h1 class="text-[15px] font-extrabold tracking-tight text-sky-950">앙스타 재화 예측 계산기</h1>
             </div>
-            <div class="count-group">
-                <div class="count-item">
-                    <div class="count-label">
-                        <span class="title">깜짝 스카우트 패키지 (4,500원)</span>
-                        <span class="max-hint" id="maxSurpriseHint">최대: 0회</span>
-                    </div>
-                    <div class="input-counter">
-                        <input type="number" id="cntSurprise" value="0" min="0">
-                        <span class="unit">번</span>
+            <span class="text-[11px] bg-sky-50 border border-sky-200/70 px-2.5 py-0.5 rounded-full text-sky-700 font-semibold">한섭 기준</span>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto w-full px-4 pt-4 space-y-3.5">
+
+        <!-- 단계 표시 -->
+        <ol class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+            <li data-step-dot="1" class="py-1.5 rounded-xl text-center border transition">1. 기간</li>
+            <li data-step-dot="2" class="py-1.5 rounded-xl text-center border transition">2. 패키지</li>
+            <li data-step-dot="3" class="py-1.5 rounded-xl text-center border transition">3. 결과</li>
+        </ol>
+
+        <!-- ============ STEP 1: 기간 ============ -->
+        <section id="step1" class="space-y-3">
+            <div class="bg-white rounded-2xl border border-sky-100 soft-card p-3.5 space-y-3">
+                <label class="block">
+                    <span class="text-xs font-bold text-slate-600">시작 날짜</span>
+                    <input type="date" id="startDate" class="mt-1 w-full border border-sky-100 focus:border-sky-300 focus:outline-none rounded-xl px-3 py-2 text-base">
+                </label>
+                <label class="block">
+                    <span class="text-xs font-bold text-slate-600">종료 날짜</span>
+                    <input type="date" id="endDate" class="mt-1 w-full border border-sky-100 focus:border-sky-300 focus:outline-none rounded-xl px-3 py-2 text-base">
+                </label>
+                <p id="dateError" class="hidden text-[11px] font-bold text-rose-500"></p>
+            </div>
+            <button type="button" data-action="go" data-value="2" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm transition">
+                다음 단계로 <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+            </button>
+        </section>
+
+        <!-- ============ STEP 2: 패키지 ============ -->
+        <section id="step2" class="hidden space-y-3">
+            <div id="periodSummary" class="text-[11px] font-semibold text-sky-800 bg-sky-50/90 border border-sky-100 rounded-xl px-3 py-2"></div>
+
+            <div class="bg-white rounded-2xl border border-sky-100 soft-card p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold text-sky-900">패키지 구매 횟수</h2>
+                    <div class="flex items-center gap-1 text-[11px] font-bold">
+                        <button type="button" data-action="clear-all" class="px-2 py-1 rounded-lg text-slate-400 hover:text-sky-700 hover:bg-sky-50">모두 0</button>
+                        <button type="button" data-action="max-all" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100/80">모두 최대</button>
                     </div>
                 </div>
-                <div class="count-item">
-                    <div class="count-label">
-                        <span class="title">응원 멤버십 (30,000원)</span>
-                        <span class="max-hint" id="maxCheerHint">최대: 0회</span>
-                    </div>
-                    <div class="input-counter">
-                        <input type="number" id="cntCheer" value="0" min="0">
-                        <span class="unit">번</span>
+                <div id="packList" class="space-y-2"></div>
+                <div id="liveSummary" class="flex items-center justify-between pt-2 border-t border-sky-50 text-xs"></div>
+            </div>
+
+            <!-- 금액 맞춤 추천 -->
+            <div class="bg-amber-50/70 rounded-2xl border border-amber-200/70 p-3.5 space-y-2.5">
+                <h2 class="text-xs font-extrabold text-amber-800"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>금액 맞춤 추천</h2>
+                <label class="block">
+                    <span class="text-[11px] font-bold text-amber-900/80">사용 가능한 예산 (원)</span>
+                    <input type="number" id="budgetInput" inputmode="numeric" min="0" step="500" placeholder="예: 50000" class="mt-1 w-full border border-amber-200 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-2 text-base bg-white">
+                </label>
+                <label class="flex items-center gap-1.5 text-[11px] font-bold text-amber-800 cursor-pointer select-none">
+                    <input type="checkbox" id="allowOverBudget" class="accent-amber-500 w-3.5 h-3.5">
+                    예산 초과 허용 <span class="font-semibold text-amber-700/70">(패키지 1개만큼까지)</span>
+                </label>
+                <div>
+                    <span class="text-[11px] font-bold text-amber-900/80">가장 많이 얻고 싶은 재화 (중복 선택 가능)</span>
+                    <div class="flex flex-wrap gap-1.5 mt-1">
+                        <label class="cursor-pointer"><input type="checkbox" data-target="freeDia" class="peer sr-only"><span class="block px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-amber-200 text-amber-900 peer-checked:bg-amber-500 peer-checked:border-amber-500 peer-checked:text-white transition">💎 무료 다이아</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" data-target="paidDia" class="peer sr-only"><span class="block px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-amber-200 text-amber-900 peer-checked:bg-amber-500 peer-checked:border-amber-500 peer-checked:text-white transition">💎 유료 다이아</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" data-target="tickets" class="peer sr-only"><span class="block px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-amber-200 text-amber-900 peer-checked:bg-amber-500 peer-checked:border-amber-500 peer-checked:text-white transition">🎫 다이아 티켓</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" data-target="doubleCards" class="peer sr-only"><span class="block px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-amber-200 text-amber-900 peer-checked:bg-amber-500 peer-checked:border-amber-500 peer-checked:text-white transition">🃏 더블 카드</span></label>
                     </div>
                 </div>
-                <div class="count-item">
-                    <div class="count-label">
-                        <span class="title">다이아 멤버십 (7,500원)</span>
-                        <span class="max-hint" id="maxDiaHint">최대: 0회</span>
-                    </div>
-                    <div class="input-counter">
-                        <input type="number" id="cntDia" value="0" min="0">
-                        <span class="unit">번</span>
-                    </div>
-                </div>
-                <div class="count-item">
-                    <div class="count-label">
-                        <span class="title">핵심 업무 계획 (14,000원)</span>
-                        <span class="max-hint" id="maxCoreHint">최대: 0회</span>
-                    </div>
-                    <div class="input-counter">
-                        <input type="number" id="cntCore" value="0" min="0">
-                        <span class="unit">번</span>
-                    </div>
-                </div>
+                <button type="button" data-action="recommend" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition">이 조건으로 추천 횟수 채우기</button>
+                <div id="recMessage" class="hidden text-[11px] leading-relaxed rounded-xl px-3 py-2"></div>
             </div>
-        </div>
 
-        <!-- 스마트 맞춤 추천 설정 시스템 -->
-        <div class="recommend-box">
-            <div class="rec-title"> 금액 맞춤 추천</div>
-            <div class="form-group" style="margin-bottom: 8px;">
-                <label for="budgetInput" style="font-size:13px; color:#6d4c41;">사용 가능한 예산 (원)</label>
-                <input type="number" id="budgetInput" placeholder="예: 50000" min="0">
-                <!-- ⚠️ 예산 초과 허용 체크박스 추가 -->
-                <label class="over-budget-group">
-                    <input type="checkbox" id="allowOverBudget"> 
-                     예산 초과 허용
-                </label>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-action="go" data-value="1" class="py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold text-sm transition">이전으로</button>
+                <button type="button" data-action="go" data-value="3" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm transition">결과 보기</button>
             </div>
-            <label style="font-size:13px; color:#6d4c41; font-weight:bold; display:block; margin-bottom:5px; margin-top:12px;">가장 많이 얻고 싶은 재화 (중복 선택 가능)</label>
-            <div class="chip-group">
-                <!-- 다이아 전체 분리: 무료 다이아와 유료 다이아 칩 분리 생성 -->
-                <label class="chip-label" id="lblTargetFreeDia">
-                    <input type="checkbox" id="targetFreeDia" onchange="toggleChip(this, 'lblTargetFreeDia')">💎 무료 다이아
-                </label>
-                <label class="chip-label" id="lblTargetPaidDia">
-                    <input type="checkbox" id="targetPaidDia" onchange="toggleChip(this, 'lblTargetPaidDia')">💎 유료 다이아
-                </label>
-                <label class="chip-label" id="lblTargetTicket">
-                    <input type="checkbox" id="targetTicket" onchange="toggleChip(this, 'lblTargetTicket')">🎫 다이아 티켓
-                </label>
-                <label class="chip-label" id="lblTargetDouble">
-                    <input type="checkbox" id="targetDouble" onchange="toggleChip(this, 'lblTargetDouble')">🃏 더블 카드
-                </label>
+        </section>
+
+        <!-- ============ STEP 3: 결과 ============ -->
+        <section id="step3" class="hidden space-y-3">
+            <p class="text-[11px] font-bold text-orange-700 bg-orange-50 border border-orange-200/70 rounded-xl px-3 py-2 leading-relaxed">
+                <i class="fa-solid fa-triangle-exclamation mr-1"></i>정기 보상 기반 예측치예요. 인게임 이벤트나 참여도에 따라 실제와 차이가 날 수 있어요.
+            </p>
+            <div id="resultBox" class="bg-white rounded-2xl border border-sky-100 soft-card p-3.5"></div>
+            <div id="breakdownBox" class="bg-white rounded-2xl border border-dashed border-sky-200 p-3.5 text-[11px] text-slate-600 leading-relaxed space-y-3"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-action="go" data-value="2" class="py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold text-sm transition">조건 수정하기</button>
+                <button type="button" data-action="restart" class="py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm transition">처음부터 다시</button>
             </div>
-            <button class="btn-recommend" onclick="applyRecommendation()">위 조건으로 추천 횟수 채우기</button>
-        </div>
-
-        <div class="btn-group">
-            <button class="btn-prev" onclick="prevStep(1)">이전으로</button>
-            <button onclick="calculateResources()">결과 보기</button>
-        </div>
-    </div>
-
-    <!-- STEP 3: 결과 명세 창 -->
-    <div class="step-panel" id="step3">
-        <div class="notice-banner">
-            ⚠️ 해당 결과는 정기 보상 기반의 예측치로 인게임 이벤트 및 유저 참여도에 따라 오차가 발생할 수 있습니다.
-        </div>
-
-        <div class="result-box">
-            <div class="result-title">예상 획득 재화 & 비용 결과</div>
-            <div class="result-item"><span>총 기간:</span><span class="value" id="resPeriod">0일 / 0주 / 0개월</span></div>
-            <hr style="border: 0; border-top: 1px solid #b2ebf2; margin: 15px 0;">
-            <div class="result-item"><span>💎 무료 다이아:</span><span class="value" id="resFreeDia">0개</span></div>
-            <div class="result-item"><span>💎 유료 다이아:</span><span class="value" id="resPaidDia">0개</span></div>
-            <div class="result-item"><span>🎫 다이아 티켓:</span><span class="value" id="resTickets">0개</span></div>
-            <div class="result-item"><span>🃏 더블 카드:</span><span class="value" id="resDoubleCards">0개</span></div>
-            <div class="result-item total-cost"><span>💰 총 소요 비용:</span><span id="resCost">0원</span></div>
-        </div>
-        
-        <div class="breakdown-box" id="breakdownBox"></div>
-
-        <div class="btn-group">
-            <button class="btn-prev" onclick="prevStep(2)">조건 수정하기</button>
-            <button onclick="nextStep(1)">처음부터 다시하기</button>
-        </div>
-    </div>
-</div>
+        </section>
+    </main>
 
 <script>
-const birthdays = [
-    { m: 1, d: 4 }, { m: 1, d: 10 }, { m: 1, d: 13 }, { m: 1, d: 26 },
-    { m: 2, d: 4 }, { m: 2, d: 5 }, { m: 2, d: 21 }, { m: 2, d: 25 },
-    { m: 3, d: 3 }, { m: 3, d: 5 }, { m: 3, d: 16 }, { m: 3, d: 29 },
-    { m: 4, d: 6 }, { m: 4, d: 20 }, { m: 4, d: 27 }, { m: 4, d: 30 },
-    { m: 5, d: 5 }, { m: 5, d: 16 }, { m: 5, d: 18 }, { m: 5, d: 22 },
-    { m: 6, d: 1 },
-    { m: 6, d: 6 }, { m: 6, d: 9 }, { m: 6, d: 15 }, { m: 6, d: 22 },
-    { m: 7, d: 1 }, { m: 7, d: 7 }, { m: 7, d: 15 }, { m: 7, d: 18 }, { m: 7, d: 24 },
-    { m: 8, d: 7 }, { m: 8, d: 16 }, { m: 8, d: 29 }, { m: 8, d: 30 },
-    { m: 9, d: 6 }, { m: 9, d: 7 }, { m: 9, d: 12 },
-    { m: 9, d: 18 }, { m: 9, d: 22 },
-    { m: 10, d: 5 }, { m: 10, d: 18 }, { m: 10, d: 27 }, { m: 10, d: 30 },
-    { m: 11, d: 2 }, { m: 11, d: 3 }, { m: 11, d: 14 }, { m: 11, d: 27 },
-    { m: 12, d: 2 },
-    { m: 12, d: 11 }, { m: 12, d: 17 }, { m: 12, d: 26 }, { m: 12, d: 28 }
+// =====================================================================
+//  설정값 — 보상·가격이 바뀌면 여기만 고치면 됨
+// =====================================================================
+const REWARD = {
+    dailyFreeDia: 130,     // 포토 50 + 별빛 30 + 솔로 50
+    weeklyFreeDia: 350,    // 길드 250 + 공유 100
+    weeklyTickets: 2,
+    birthdayFreeDia: 350
+};
+
+const PACKS = {
+    surprise: { name: '깜짝 스카우트 패키지', price: 4500,  tickets: 6,                       desc: '다이아 티켓 6장 · 주 1회' },
+    cheer:    { name: '응원 멤버십',         price: 30000, paidDia: 1640, days: 30, dailyDouble: 15, desc: '유료 1,640 · 30일간 더블 카드 매일 15장' },
+    dia:      { name: '다이아 멤버십',       price: 7500,  paidDia: 420,  days: 30, dailyFreeDia: 150, desc: '유료 420 · 30일간 무료 다이아 매일 150' },
+    core:     { name: '핵심 업무 계획',       price: 14000, freeDia: 1000, tickets: 10,             desc: '무료 1,000 · 다이아 티켓 10장 · 월 1회' }
+};
+const PACK_IDS = Object.keys(PACKS);
+
+// 추천용 가치 환산 (다이아 1개 = 1점 기준). 티켓 1장을 다이아 몇 개로 볼지 등은 취향대로 조정
+const TARGET_VALUE = { freeDia: 1, paidDia: 1, tickets: 350, doubleCards: 2 };
+const TARGET_LABEL = { freeDia: '무료 다이아', paidDia: '유료 다이아', tickets: '다이아 티켓', doubleCards: '더블 카드' };
+
+const BIRTHDAYS = [
+    '1-4', '1-10', '1-13', '1-26', '2-4', '2-5', '2-21', '2-25',
+    '3-3', '3-5', '3-16', '3-29', '4-6', '4-20', '4-27', '4-30',
+    '5-5', '5-16', '5-18', '5-22', '6-1', '6-6', '6-9', '6-15', '6-22',
+    '7-1', '7-7', '7-15', '7-18', '7-24', '8-7', '8-16', '8-29', '8-30',
+    '9-6', '9-7', '9-12', '9-18', '9-22', '10-5', '10-18', '10-27', '10-30',
+    '11-2', '11-3', '11-14', '11-27', '12-2', '12-11', '12-17', '12-26', '12-28'
 ];
 
-document.getElementById('startDate').valueAsDate = new Date();
-let tomorrow = new Date();
-tomorrow.setDate(tomorrow.getDate() + 30);
-document.getElementById('endDate').valueAsDate = tomorrow;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const MAX_RANGE_DAYS = 366 * 3;
 
-let maxCalculated = { surprise: 0, cheer: 0, dia: 0, core: 0, totalDays: 0 };
+// =====================================================================
+//  상태
+// =====================================================================
+let period = null;                                   // computePeriod() 결과
+const counts = { surprise: 0, cheer: 0, dia: 0, core: 0 };
+const BIRTHDAY_COUNT = BIRTHDAYS.reduce((map, key) => (map[key] = (map[key] || 0) + 1, map), {});
 
-function showPanel(stepNum) {
-    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
-    document.getElementById('step' + stepNum).classList.add('active');
+// =====================================================================
+//  유틸
+// =====================================================================
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString('ko-KR');
+const sum = (obj) => Object.values(obj).reduce((a, b) => a + b, 0);
+
+// 날짜는 전부 "UTC 자정 ms"로 다뤄서 기기 시간대와 무관하게 계산
+function parseDateInput(value) {
+    const m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN;
+}
+function toDateInput(ms) {
+    return new Date(ms).toISOString().slice(0, 10);
+}
+function todayKst() {
+    return Math.floor((Date.now() + KST_OFFSET_MS) / DAY_MS) * DAY_MS;
 }
 
-function prevStep(stepNum) { showPanel(stepNum); }
-
-function nextStep(stepNum) {
-    if (stepNum === 2) {
-        const startInput = document.getElementById('startDate').value;
-        const endInput = document.getElementById('endDate').value;
-        if (!startInput || !endInput) { alert("시작 날짜와 종료 날짜를 모두 선택해주세요!"); return; }
-        let start = new Date(startInput);
-        let end = new Date(endInput);
-        if (start > end) { alert("종료 날짜는 시작 날짜보다 미래여야 합니다."); return; }
-        preCalculateMaxLimits(start, end);
-    }
-    showPanel(stepNum);
-}
-
-function preCalculateMaxLimits(start, end) {
-    let days = 0, weeks = 0, months = 0;
-    let current = new Date(start);
-    let previousMonth = -1;
-    
-    while(current <= end) {
+// =====================================================================
+//  계산
+// =====================================================================
+function computePeriod(startMs, endMs) {
+    let days = 0, weeks = 0, months = 0, birthdays = 0, lastMonth = -1;
+    for (let t = startMs; t <= endMs; t += DAY_MS) {
+        const d = new Date(t);
         days++;
-        if (days === 1 || current.getDay() === 1) { weeks++; }
-        let currentMonth = current.getFullYear() * 12 + current.getMonth();
-        if (currentMonth !== previousMonth) { months++; previousMonth = currentMonth; }
-        current.setDate(current.getDate() + 1);
+        if (days === 1 || d.getUTCDay() === 1) weeks++;          // 시작 주 + 매주 월요일 초기화
+        const monthKey = d.getUTCFullYear() * 12 + d.getUTCMonth();
+        if (monthKey !== lastMonth) { months++; lastMonth = monthKey; }
+        birthdays += BIRTHDAY_COUNT[(d.getUTCMonth() + 1) + '-' + d.getUTCDate()] || 0;
     }
-    
-    maxCalculated.totalDays = days;
-    maxCalculated.surprise = weeks;
-    maxCalculated.cheer = Math.ceil(days / 30);
-    maxCalculated.dia = Math.ceil(days / 30);
-    maxCalculated.core = months;
-    
-    document.getElementById('maxSurpriseHint').innerText = `최대: ${maxCalculated.surprise}회`;
-    document.getElementById('maxCheerHint').innerText = `최대: ${maxCalculated.cheer}회`;
-    document.getElementById('maxDiaHint').innerText = `최대: ${maxCalculated.dia}회`;
-    document.getElementById('maxCoreHint').innerText = `최대: ${maxCalculated.core}회`;
+    const thirty = Math.ceil(days / 30);
+    return { startMs, endMs, days, weeks, months, birthdays, max: { surprise: weeks, cheer: thirty, dia: thirty, core: months } };
 }
 
-function toggleChip(checkbox, labelId) {
-    const lbl = document.getElementById(labelId);
-    if(checkbox.checked) { lbl.classList.add('selected'); }
-    else { lbl.classList.remove('selected'); }
+function compute(c, p) {
+    const diaDays = Math.min(c.dia * PACKS.dia.days, p.days);
+    const cheerDays = Math.min(c.cheer * PACKS.cheer.days, p.days);
+
+    const free = {
+        daily: p.days * REWARD.dailyFreeDia,
+        weekly: p.weeks * REWARD.weeklyFreeDia,
+        membership: diaDays * PACKS.dia.dailyFreeDia,
+        core: c.core * PACKS.core.freeDia,
+        birthday: p.birthdays * REWARD.birthdayFreeDia
+    };
+    const paid = { cheer: c.cheer * PACKS.cheer.paidDia, dia: c.dia * PACKS.dia.paidDia };
+    const tickets = { weekly: p.weeks * REWARD.weeklyTickets, surprise: c.surprise * PACKS.surprise.tickets, core: c.core * PACKS.core.tickets };
+    const cost = {};
+    PACK_IDS.forEach((id) => { cost[id] = c[id] * PACKS[id].price; });
+
+    return {
+        free, paid, tickets, cost, diaDays, cheerDays,
+        totals: {
+            freeDia: sum(free),
+            paidDia: sum(paid),
+            tickets: sum(tickets),
+            doubleCards: cheerDays * PACKS.cheer.dailyDouble,
+            cost: sum(cost)
+        }
+    };
 }
 
-function setAllMax() {
-    document.getElementById('cntSurprise').value = maxCalculated.surprise;
-    document.getElementById('cntCheer').value = maxCalculated.cheer;
-    document.getElementById('cntDia').value = maxCalculated.dia;
-    document.getElementById('cntCore').value = maxCalculated.core;
-}
+// =====================================================================
+//  추천: 가능한 조합을 전부 따져서 점수가 가장 높은 것 (동점이면 더 싼 쪽)
+// =====================================================================
+function recommend(budget, allowOver, targets) {
+    const max = period.max;
+    const base = compute({ surprise: 0, cheer: 0, dia: 0, core: 0 }, period).totals;
+    const score = (t) => targets.reduce((s, k) => s + (t[k] - base[k]) * TARGET_VALUE[k], 0);
 
-function applyRecommendation() {
-    const budget = Math.max(0, parseInt(document.getElementById('budgetInput').value) || 0);
-    const allowOverBudget = document.getElementById('allowOverBudget').checked;
-    const targetFreeDia = document.getElementById('targetFreeDia').checked;
-    const targetPaidDia = document.getElementById('targetPaidDia').checked;
-    const targetTicket = document.getElementById('targetTicket').checked;
-    const targetDouble = document.getElementById('targetDouble').checked;
+    // 예산 안이거나, (초과 허용 시) 가장 비싼 패키지 1개를 빼면 예산 안인 조합만 허용
+    const isAffordable = (c, cost) => {
+        if (cost <= budget) return true;
+        if (!allowOver) return false;
+        const priciest = Math.max(...PACK_IDS.filter((id) => c[id] > 0).map((id) => PACKS[id].price));
+        return cost - priciest < budget;
+    };
 
-    if (budget === 0) { alert("예산을 0원 이상 입력해 주세요!"); return; }
-    if (!targetFreeDia && !targetPaidDia && !targetTicket && !targetDouble) { alert("원하는 재화를 최소 한 개 이상 선택해 주세요!"); return; }
+    let best = null;
+    const priceS = PACKS.surprise.price;
+    for (let cheer = 0; cheer <= max.cheer; cheer++) {
+        for (let dia = 0; dia <= max.dia; dia++) {
+            for (let core = 0; core <= max.core; core++) {
+                const baseCost = cheer * PACKS.cheer.price + dia * PACKS.dia.price + core * PACKS.core.price;
+                const others = [cheer && PACKS.cheer.price, dia && PACKS.dia.price, core && PACKS.core.price, priceS];
+                // 깜짝팩은 티켓이 선형으로 늘어서 "0개" 아니면 "살 수 있는 최대"만 보면 충분
+                let sMax = Math.floor((budget - baseCost) / priceS);
+                if (allowOver) sMax = Math.max(sMax, Math.ceil((budget - baseCost + Math.max(...others)) / priceS) - 1);
+                const candidates = [0, Math.min(max.surprise, Math.max(0, sMax))];
 
-    const packs = [
-        { id: 'dia', cost: 7500, max: maxCalculated.dia },
-        { id: 'cheer', cost: 30000, max: maxCalculated.cheer },
-        { id: 'surprise', cost: 4500, max: maxCalculated.surprise },
-        { id: 'core', cost: 14000, max: maxCalculated.core }
-    ];
-
-    function getPackValue(packId) {
-        let val = 0;
-        const currentDays = maxCalculated.totalDays;
-        
-        if (packId === 'dia') {
-            if (targetFreeDia) val += (Math.min(30, currentDays) * 150) * 1.5; // 무료 다이아 점수 가중치
-            if (targetPaidDia) val += 420 * 1.5; // 유료 다이아 점수 가중치
-        }
-        if (packId === 'cheer') {
-            if (targetPaidDia) val += 1640;
-            if (targetDouble) val += (Math.min(30, currentDays) * 15) * 2;
-        }
-        if (packId === 'surprise') {
-            if (targetTicket) val += 6 * 350;
-        }
-        if (packId === 'core') {
-            if (targetFreeDia) val += 1000;
-            if (targetTicket) val += 10 * 350;
-        }
-        return val;
-    }
-
-    packs.forEach(p => p.value = getPackValue(p.id));
-    packs.sort((a, b) => (b.value / b.cost) - (a.value / a.cost));
-
-    let remBudget = budget;
-    const recCounts = { surprise: 0, cheer: 0, dia: 0, core: 0 };
-
-    // 1차 탐색: 가성비 순서대로 예산을 가득 채움
-    for (let p of packs) {
-        if (p.value === 0) continue;
-        let buyCnt = Math.floor(remBudget / p.cost);
-        buyCnt = Math.min(buyCnt, p.max);
-        recCounts[p.id] = buyCnt;
-        remBudget -= (buyCnt * p.cost);
-    }
-
-    // 2차 탐색 (예산 초과 허용 로직): 남은 잔액으로 가성비가 가장 높은 패키지를 딱 1개 더 살 수 있는지 검사
-    if (allowOverBudget) {
-        for (let p of packs) {
-            if (p.value === 0) continue;
-            // 기간 내 최대 수량을 초과하지 않았고, 한 개 더 살 자격이 되는지 탐색
-            if (recCounts[p.id] < p.max && remBudget < p.cost) {
-                recCounts[p.id] += 1;
-                remBudget -= p.cost; 
-                break; // 가장 효율 좋은 패키지 딱 1개만 더 사고 종료
+                candidates.forEach((surprise) => {
+                    const c = { surprise, cheer, dia, core };
+                    const cost = baseCost + surprise * priceS;
+                    if (!isAffordable(c, cost)) return;
+                    const s = score(compute(c, period).totals);
+                    if (!best || s > best.score || (s === best.score && cost < best.cost)) {
+                        best = { counts: c, score: s, cost };
+                    }
+                });
             }
         }
     }
-
-    document.getElementById('cntSurprise').value = recCounts.surprise;
-    document.getElementById('cntCheer').value = recCounts.cheer;
-    document.getElementById('cntDia').value = recCounts.dia;
-    document.getElementById('cntCore').value = recCounts.core;
-
-    let finalSpent = budget - remBudget;
-    let feedbackMsg = `💰 조건 조합 추천 횟수가 세팅되었습니다!\n\n`;
-    feedbackMsg += `• 최종 계산 금액: ${finalSpent.toLocaleString()}원\n`;
-    if (finalSpent > budget) {
-        feedbackMsg += `⚠️ (예산 초과 허용 활성화로 인해 입력값보다 ${(finalSpent - budget).toLocaleString()}원이 추가 지출되었습니다.)\n\n`;
-    } else {
-        feedbackMsg += `• 예산 초과 없음\n\n`;
-    }
-    feedbackMsg += `[세팅 결과]\n• 깜짝 스카우트: ${recCounts.surprise}회\n• 응원 멤버십: ${recCounts.cheer}회\n• 다이아 멤버십: ${recCounts.dia}회\n• 핵심 업무 계획: ${recCounts.core}회`;
-    
-    alert(feedbackMsg);
+    return best;
 }
 
-function calculateResources() {
-    let start = new Date(document.getElementById('startDate').value);
-    let end = new Date(document.getElementById('endDate').value);
-
-    const cntSurprise = Math.max(0, parseInt(document.getElementById('cntSurprise').value) || 0);
-    const cntCheer = Math.max(0, parseInt(document.getElementById('cntCheer').value) || 0);
-    const cntDia = Math.max(0, parseInt(document.getElementById('cntDia').value) || 0);
-    const cntCore = Math.max(0, parseInt(document.getElementById('cntCore').value) || 0);
-    
-    let totalDays = 0, totalWeeks = 0, totalMonths = 0, birthdayCount = 0;
-    let current = new Date(start);
-    let previousMonth = -1;
-    
-    while (current <= end) {
-        totalDays++;
-        if (totalDays === 1 || current.getDay() === 1) { totalWeeks++; }
-        let currentMonth = current.getFullYear() * 12 + current.getMonth();
-        if (currentMonth !== previousMonth) { totalMonths++; previousMonth = currentMonth; }
-        
-        let m = current.getMonth() + 1;
-        let d = current.getDate();
-        birthdayCount += birthdays.filter(b => b.m === m && b.d === d).length;
-        current.setDate(current.getDate() + 1);
-    }
-    
-    let dailyFreeDiaSum = totalDays * 130;
-    let membershipDiaSum = Math.min(cntDia * 30, totalDays) * 150;
-    let weeklyFreeDiaSum = totalWeeks * 350;
-    let coreFreeDiaSum = cntCore * 1000;
-    let bdayFreeDiaSum = birthdayCount * 350;
-    
-    let totalFreeDia = dailyFreeDiaSum + membershipDiaSum + weeklyFreeDiaSum + coreFreeDiaSum + bdayFreeDiaSum;
-    let totalPaidDia = (cntCheer * 1640) + (cntDia * 420);
-    
-    let totalTickets = (totalWeeks * 2) + (cntSurprise * 6) + (cntCore * 10);
-    let totalDoubleCards = Math.min(cntCheer * 30, totalDays) * 15;
-    let totalCost = (cntSurprise * 4500) + (cntCheer * 30000) + (cntDia * 7500) + (cntCore * 14000);
-
-    document.getElementById('resPeriod').innerText = `${totalDays}일 / ${totalWeeks}주 / ${totalMonths}개월 분량`;
-    document.getElementById('resFreeDia').innerText = totalFreeDia.toLocaleString() + "개";
-    document.getElementById('resPaidDia').innerText = totalPaidDia.toLocaleString() + "개";
-    document.getElementById('resTickets').innerText = totalTickets.toLocaleString() + "개";
-    document.getElementById('resDoubleCards').innerText = totalDoubleCards.toLocaleString() + "개";
-    document.getElementById('resCost').innerText = totalCost.toLocaleString() + "원";
-    
-    let breakdownHtml = `<div class="breakdown-title">🧾 어떻게 계산되었나요?</div>`;
-    breakdownHtml += `
-    <div class="breakdown-section">
-        <div class="breakdown-section-title">■ 무료 다이아 수식 총합: ${totalFreeDia.toLocaleString()}개</div>
-        • 인게임 일일 기본 콘텐츠: ${totalDays}일 × 130개 (포토 50 + 별빛 30 + 솔로 50) = <b>${dailyFreeDiaSum.toLocaleString()}개</b><br>
-        • 인게임 주간 기본 보상: ${totalWeeks}주 × 350개 (길드 250 + 공유 100) = <b>${weeklyFreeDiaSum.toLocaleString()}개</b><br>
-        • 다이아 멤버십 매일 혜택: 보상 유효일 ${Math.min(cntDia * 30, totalDays)}일 × 150개 = <b>${membershipDiaSum.toLocaleString()}개</b><br>
-        • 핵심 업무 계획 계약 보상: 구매 ${cntCore}회 × 1,000개 = <b>${coreFreeDiaSum.toLocaleString()}개</b><br>
-        • 기간 내 아이돌 생일: 총 ${birthdayCount}명의 생일 × 350개 = <b>${bdayFreeDiaSum.toLocaleString()}개</b>
-    </div>`;
-
-    breakdownHtml += `
-    <div class="breakdown-section">
-        <div class="breakdown-section-title">■ 유료 다이아 수식 총합: ${totalPaidDia.toLocaleString()}개</div>
-        • 응원 멤버십 가입 즉시 지급: ${cntCheer}회 × 1,640개 = <b>${(cntCheer * 1640).toLocaleString()}개</b><br>
-        • 다이아 멤버십 가입 즉시 지급: ${cntDia}회 × 420개 = <b>${(cntDia * 420).toLocaleString()}개</b>
-    </div>`;
-
-    breakdownHtml += `
-    <div class="breakdown-section">
-        <div class="breakdown-section-title">■ 다이아 티켓 & 더블 카드</div>
-        • 다이아 티켓: 주간 무료 기본 (${totalWeeks * 2}개) + 깜짝팩 구매 (${cntSurprise * 6}개) + 핵심 계획 (${cntCore * 10}개) = <b>${totalTickets}개</b><br>
-        • 더블 카드: 응원 멤버십 유효일 ${Math.min(cntCheer * 30, totalDays)}일 × 15개 = <b>${totalDoubleCards.toLocaleString()}개</b>
-    </div>`;
-
-    breakdownHtml += `
-    <div class="breakdown-section">
-        <div class="breakdown-section-title">■ 소비 금액 계산 상세: ${totalCost.toLocaleString()}원</div>
-        • 깜짝 스카우트: ${cntSurprise}회 × 4,500원 = ${(cntSurprise * 4500).toLocaleString()}원<br>
-        • 응원 멤버십: ${cntCheer}회 × 30,000원 = ${(cntCheer * 30000).toLocaleString()}원<br>
-        • 다이아 멤버십: ${cntDia}회 × 7,500원 = ${(cntDia * 7500).toLocaleString()}원<br>
-        • 핵심 업무 계획: ${cntCore}회 × 14,000원 = ${(cntCore * 14000).toLocaleString()}원
-    </div>`;
-    
-    document.getElementById('breakdownBox').innerHTML = breakdownHtml;
-    showPanel(3);
+// =====================================================================
+//  화면
+// =====================================================================
+function showStep(n) {
+    [1, 2, 3].forEach((i) => {
+        $('step' + i).classList.toggle('hidden', i !== n);
+        const dot = document.querySelector('[data-step-dot="' + i + '"]');
+        dot.className = 'py-1.5 rounded-xl text-center border transition ' +
+            (i === n ? 'bg-sky-500 border-sky-500 text-white' : (i < n ? 'bg-sky-50 border-sky-200 text-sky-700' : 'bg-white border-sky-100 text-slate-400'));
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+function showDateError(msg) {
+    const el = $('dateError');
+    el.textContent = msg || '';
+    el.classList.toggle('hidden', !msg);
+}
+
+function readPeriodFromInputs() {
+    const start = parseDateInput($('startDate').value);
+    const end = parseDateInput($('endDate').value);
+    if (isNaN(start) || isNaN(end)) return '시작 날짜와 종료 날짜를 모두 선택해 주세요.';
+    if (start > end) return '종료 날짜는 시작 날짜와 같거나 이후여야 해요.';
+    if ((end - start) / DAY_MS + 1 > MAX_RANGE_DAYS) return '기간은 최대 3년까지 계산할 수 있어요.';
+    period = computePeriod(start, end);
+    PACK_IDS.forEach((id) => { counts[id] = Math.min(counts[id], period.max[id]); });   // 기간이 줄면 횟수도 자동 조정
+    return null;
+}
+
+function renderPeriodSummary() {
+    $('periodSummary').innerHTML =
+        '<i class="fa-regular fa-calendar mr-1"></i>' + toDateInput(period.startMs) + ' ~ ' + toDateInput(period.endMs) +
+        ' · <b>' + period.days + '일</b> / ' + period.weeks + '주 / ' + period.months + '개월 · 생일 ' + period.birthdays + '명';
+}
+
+function renderPackList() {
+    $('packList').innerHTML = PACK_IDS.map((id) => {
+        const p = PACKS[id];
+        return '<div class="flex items-center justify-between gap-2 border border-sky-100 rounded-xl p-2.5">' +
+                '<div class="min-w-0">' +
+                    '<p class="text-xs font-bold text-slate-800">' + p.name + ' <span class="text-[11px] font-semibold text-slate-400">' + fmt(p.price) + '원</span></p>' +
+                    '<p class="text-[10px] text-slate-400 mt-0.5">' + p.desc + '</p>' +
+                    '<p class="text-[10px] font-bold text-rose-500 mt-0.5">최대 ' + period.max[id] + '회</p>' +
+                '</div>' +
+                '<div class="flex items-center gap-1 shrink-0">' +
+                    '<button type="button" data-action="step-count" data-pack="' + id + '" data-value="-1" aria-label="' + p.name + ' 줄이기" class="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 font-bold hover:bg-sky-100">−</button>' +
+                    '<input type="number" inputmode="numeric" min="0" max="' + period.max[id] + '" data-pack-input="' + id + '" value="' + counts[id] + '" aria-label="' + p.name + ' 횟수" class="w-11 h-8 text-center text-sm font-bold border border-sky-100 rounded-lg focus:border-sky-300 focus:outline-none">' +
+                    '<button type="button" data-action="step-count" data-pack="' + id + '" data-value="1" aria-label="' + p.name + ' 늘리기" class="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 font-bold hover:bg-sky-100">+</button>' +
+                '</div>' +
+            '</div>';
+    }).join('');
+}
+
+function syncCountInputs() {
+    PACK_IDS.forEach((id) => {
+        const input = document.querySelector('[data-pack-input="' + id + '"]');
+        if (input && document.activeElement !== input) input.value = counts[id];
+    });
+    renderLiveSummary();
+}
+
+function renderLiveSummary() {
+    const t = compute(counts, period).totals;
+    $('liveSummary').innerHTML =
+        '<span class="font-semibold text-slate-500">현재 선택 비용</span>' +
+        '<span class="font-extrabold text-rose-600">' + fmt(t.cost) + '원</span>';
+}
+
+function setCount(id, value) {
+    const n = Math.floor(Number(value)) || 0;
+    counts[id] = Math.max(0, Math.min(period.max[id], n));
+}
+
+function showRecMessage(html, tone) {
+    const el = $('recMessage');
+    el.className = 'text-[11px] leading-relaxed rounded-xl px-3 py-2 ' +
+        (tone === 'error' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-white text-amber-900 border border-amber-200');
+    el.innerHTML = html;
+}
+
+function applyRecommendation() {
+    const budget = Math.max(0, Math.floor(Number($('budgetInput').value)) || 0);
+    const allowOver = $('allowOverBudget').checked;
+    const targets = Array.from(document.querySelectorAll('[data-target]:checked')).map((el) => el.dataset.target);
+
+    if (budget === 0) return showRecMessage('예산을 입력해 주세요.', 'error');
+    if (targets.length === 0) return showRecMessage('얻고 싶은 재화를 하나 이상 골라 주세요.', 'error');
+
+    const best = recommend(budget, allowOver, targets);
+    if (!best || best.score <= 0) {
+        return showRecMessage('이 예산으로 선택한 재화를 늘릴 수 있는 패키지가 없어요.', 'error');
+    }
+
+    Object.assign(counts, best.counts);
+    syncCountInputs();
+
+    const base = compute({ surprise: 0, cheer: 0, dia: 0, core: 0 }, period).totals;
+    const after = compute(counts, period).totals;
+    const over = best.cost - budget;
+    const picked = PACK_IDS.filter((id) => counts[id] > 0).map((id) => PACKS[id].name + ' ' + counts[id] + '회').join(' · ');
+    const gains = targets.map((k) => TARGET_LABEL[k] + ' +' + fmt(after[k] - base[k])).join(' · ');
+
+    showRecMessage(
+        '<p class="font-bold">추천 횟수를 채웠어요.</p>' +
+        '<p>' + picked + '</p>' +
+        '<p>합계 <b>' + fmt(best.cost) + '원</b>' + (over > 0 ? ' <span class="text-orange-600 font-bold">(예산보다 ' + fmt(over) + '원 초과)</span>' : ' (예산 안)') + '</p>' +
+        '<p class="text-amber-700/80">' + gains + '</p>'
+    );
+}
+
+function row(label, value, strong) {
+    return '<div class="flex items-center justify-between py-1.5 ' + (strong ? 'border-t border-dashed border-sky-200 mt-1 pt-2.5' : '') + '">' +
+        '<span class="text-xs ' + (strong ? 'font-extrabold text-slate-800' : 'font-semibold text-slate-500') + '">' + label + '</span>' +
+        '<span class="text-sm ' + (strong ? 'font-black text-rose-600' : 'font-extrabold text-sky-900') + '">' + value + '</span>' +
+    '</div>';
+}
+
+function section(title, lines) {
+    return '<div><p class="font-extrabold text-sky-700 mb-0.5">' + title + '</p>' +
+        lines.map((l) => '<p>• ' + l + '</p>').join('') + '</div>';
+}
+
+function renderResult() {
+    const p = period, c = counts, r = compute(c, p), t = r.totals;
+
+    $('resultBox').innerHTML =
+        '<p class="text-[11px] font-semibold text-slate-400 mb-1">' + toDateInput(p.startMs) + ' ~ ' + toDateInput(p.endMs) + ' · ' + p.days + '일 / ' + p.weeks + '주 / ' + p.months + '개월</p>' +
+        row('💎 무료 다이아', fmt(t.freeDia) + '개') +
+        row('💎 유료 다이아', fmt(t.paidDia) + '개') +
+        row('💎 다이아 합계', fmt(t.freeDia + t.paidDia) + '개') +
+        row('🎫 다이아 티켓', fmt(t.tickets) + '장') +
+        row('🃏 더블 카드', fmt(t.doubleCards) + '장') +
+        row('💰 총 소요 비용', fmt(t.cost) + '원', true);
+
+    $('breakdownBox').innerHTML =
+        '<p class="text-xs font-extrabold text-slate-800">🧾 어떻게 계산했나요?</p>' +
+        section('무료 다이아 ' + fmt(t.freeDia) + '개', [
+            '일일 콘텐츠: ' + p.days + '일 × ' + REWARD.dailyFreeDia + ' (포토 50 + 별빛 30 + 솔로 50) = <b>' + fmt(r.free.daily) + '</b>',
+            '주간 보상: ' + p.weeks + '주 × ' + REWARD.weeklyFreeDia + ' (길드 250 + 공유 100) = <b>' + fmt(r.free.weekly) + '</b>',
+            '다이아 멤버십: 유효 ' + r.diaDays + '일 × ' + PACKS.dia.dailyFreeDia + ' = <b>' + fmt(r.free.membership) + '</b>',
+            '핵심 업무 계획: ' + c.core + '회 × ' + fmt(PACKS.core.freeDia) + ' = <b>' + fmt(r.free.core) + '</b>',
+            '아이돌 생일: ' + p.birthdays + '명 × ' + REWARD.birthdayFreeDia + ' = <b>' + fmt(r.free.birthday) + '</b>'
+        ]) +
+        section('유료 다이아 ' + fmt(t.paidDia) + '개', [
+            '응원 멤버십: ' + c.cheer + '회 × ' + fmt(PACKS.cheer.paidDia) + ' = <b>' + fmt(r.paid.cheer) + '</b>',
+            '다이아 멤버십: ' + c.dia + '회 × ' + PACKS.dia.paidDia + ' = <b>' + fmt(r.paid.dia) + '</b>'
+        ]) +
+        section('다이아 티켓 ' + fmt(t.tickets) + '장 · 더블 카드 ' + fmt(t.doubleCards) + '장', [
+            '티켓: 주간 ' + r.tickets.weekly + ' + 깜짝팩 ' + r.tickets.surprise + ' + 핵심 계획 ' + r.tickets.core + ' = <b>' + fmt(t.tickets) + '</b>',
+            '더블 카드: 응원 멤버십 유효 ' + r.cheerDays + '일 × ' + PACKS.cheer.dailyDouble + ' = <b>' + fmt(t.doubleCards) + '</b>'
+        ]) +
+        section('비용 ' + fmt(t.cost) + '원', PACK_IDS.map((id) =>
+            PACKS[id].name + ': ' + c[id] + '회 × ' + fmt(PACKS[id].price) + '원 = ' + fmt(r.cost[id]) + '원'
+        )) +
+        '<p class="text-[10px] text-slate-400">주간 보상은 시작 주 + 매주 월요일 초기화 기준이에요. 멤버십은 끊김 없이 이어서 산다고 가정했어요.</p>';
+}
+
+function setDefaultDates() {
+    const today = todayKst();
+    $('startDate').value = toDateInput(today);
+    $('endDate').value = toDateInput(today + 30 * DAY_MS);
+    $('endDate').min = $('startDate').value;
+}
+
+function goTo(step) {
+    if (step === 2) {
+        const err = readPeriodFromInputs();
+        if (err) return showDateError(err);
+        showDateError(null);
+        renderPeriodSummary();
+        renderPackList();
+        renderLiveSummary();
+    }
+    if (step === 3) renderResult();
+    showStep(step);
+}
+
+function restart() {
+    PACK_IDS.forEach((id) => { counts[id] = 0; });
+    $('budgetInput').value = '';
+    $('allowOverBudget').checked = false;
+    document.querySelectorAll('[data-target]').forEach((el) => { el.checked = false; });
+    $('recMessage').classList.add('hidden');
+    setDefaultDates();
+    showStep(1);
+}
+
+// =====================================================================
+//  이벤트
+// =====================================================================
+const ACTIONS = {
+    'go': (v) => goTo(Number(v)),
+    'restart': restart,
+    'step-count': (v, el) => { setCount(el.dataset.pack, counts[el.dataset.pack] + Number(v)); syncCountInputs(); },
+    'max-all': () => { PACK_IDS.forEach((id) => { counts[id] = period.max[id]; }); syncCountInputs(); },
+    'clear-all': () => { PACK_IDS.forEach((id) => { counts[id] = 0; }); syncCountInputs(); },
+    'recommend': applyRecommendation
+};
+
+document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (el && ACTIONS[el.dataset.action]) ACTIONS[el.dataset.action](el.dataset.value, el);
+});
+
+// 횟수 직접 입력: 입력 중엔 합계만 갱신, 포커스가 빠지면 0~최대로 보정
+document.addEventListener('input', (e) => {
+    const id = e.target.dataset && e.target.dataset.packInput;
+    if (!id) return;
+    setCount(id, e.target.value);
+    renderLiveSummary();
+});
+document.addEventListener('change', (e) => {
+    const id = e.target.dataset && e.target.dataset.packInput;
+    if (id) e.target.value = counts[id];
+});
+
+$('startDate').addEventListener('change', () => {
+    $('endDate').min = $('startDate').value;
+    showDateError(null);
+});
+$('endDate').addEventListener('change', () => showDateError(null));
+
+setDefaultDates();
+showStep(1);
 </script>
-
 </body>
 </html>
