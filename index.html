@@ -143,14 +143,21 @@ const PACK_IDS = Object.keys(PACKS);
 const TARGET_VALUE = { freeDia: 1, paidDia: 1, tickets: 350, doubleCards: 2 };
 const TARGET_LABEL = { freeDia: '무료 다이아', paidDia: '유료 다이아', tickets: '다이아 티켓', doubleCards: '더블 카드' };
 
-const BIRTHDAYS = [
-    '1-4', '1-10', '1-13', '1-26', '2-4', '2-5', '2-21', '2-25',
-    '3-3', '3-5', '3-16', '3-29', '4-6', '4-20', '4-27', '4-30',
-    '5-5', '5-16', '5-18', '5-22', '6-1', '6-6', '6-9', '6-15', '6-22',
-    '7-1', '7-7', '7-15', '7-18', '7-24', '8-7', '8-16', '8-29', '8-30',
-    '9-6', '9-7', '9-12', '9-18', '9-22', '10-5', '10-18', '10-27', '10-30',
-    '11-2', '11-3', '11-14', '11-27', '12-2', '12-11', '12-17', '12-26', '12-28'
-];
+// 생일 { '월-일': [이름...] } — 생일 다이아는 사람 수만큼 계산
+const BIRTHDAYS = {
+    '1-4': ['히이로'], '1-10': ['에이치'], '1-13': ['토리'], '1-21': ['이부키'], '1-26': ['쿠로'],
+    '2-4': ['나츠메'], '2-5': ['코하쿠'], '2-21': ['와타루'], '2-25': ['아키오미'],
+    '3-3': ['아라시'], '3-5': ['히나타', '유우타'], '3-16': ['마오'], '3-29': ['토모야'],
+    '4-6': ['츠카사'], '4-20': ['소마'], '4-27': ['나즈나'], '4-30': ['마코토'],
+    '5-5': ['레오'], '5-16': ['마다라'], '5-18': ['린네'], '5-22': ['라이카'],
+    '6-1': ['칸나'], '6-6': ['마요이'], '6-9': ['시노부'], '6-15': ['테토라'], '6-20': ['노조미'], '6-22': ['스바루'],
+    '7-1': ['소라'], '7-7': ['HiMERU'], '7-15': ['하지메'], '7-18': ['코가'], '7-24': ['히요리'],
+    '8-5': ['쥬이스'], '8-7': ['츠무기'], '8-16': ['쥰'], '8-29': ['미도리', '아도니스'], '8-30': ['카나타'],
+    '9-3': ['나이스'], '9-6': ['케이토'], '9-7': ['미츠루'], '9-12': ['에스'], '9-18': ['치아키'], '9-22': ['리츠'],
+    '10-5': ['니키'], '10-18': ['유즈루'], '10-27': ['나기사'], '10-30': ['슈'],
+    '11-2': ['레이', '이즈미'], '11-3': ['카오루'], '11-14': ['이바라'], '11-19': ['치토세'], '11-27': ['아이라'],
+    '12-2': ['유메'], '12-11': ['진'], '12-14': ['마슈'], '12-17': ['호쿠토'], '12-26': ['미카'], '12-28': ['타츠미']
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -161,7 +168,6 @@ const MAX_RANGE_DAYS = 366 * 3;
 // =====================================================================
 let period = null;                                   // computePeriod() 결과
 const counts = { surprise: 0, cheer: 0, dia: 0, core: 0 };
-const BIRTHDAY_COUNT = BIRTHDAYS.reduce((map, key) => (map[key] = (map[key] || 0) + 1, map), {});
 
 // =====================================================================
 //  유틸
@@ -186,17 +192,20 @@ function todayKst() {
 //  계산
 // =====================================================================
 function computePeriod(startMs, endMs) {
-    let days = 0, weeks = 0, months = 0, birthdays = 0, lastMonth = -1;
+    let days = 0, weeks = 0, months = 0, lastMonth = -1;
+    const birthdayList = [];   // ['12/14 마슈', ...]
     for (let t = startMs; t <= endMs; t += DAY_MS) {
         const d = new Date(t);
         days++;
         if (days === 1 || d.getUTCDay() === 1) weeks++;          // 시작 주 + 매주 월요일 초기화
         const monthKey = d.getUTCFullYear() * 12 + d.getUTCMonth();
         if (monthKey !== lastMonth) { months++; lastMonth = monthKey; }
-        birthdays += BIRTHDAY_COUNT[(d.getUTCMonth() + 1) + '-' + d.getUTCDate()] || 0;
+        (BIRTHDAYS[(d.getUTCMonth() + 1) + '-' + d.getUTCDate()] || []).forEach((name) => {
+            birthdayList.push((d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + name);
+        });
     }
     const thirty = Math.ceil(days / 30);
-    return { startMs, endMs, days, weeks, months, birthdays, max: { surprise: weeks, cheer: thirty, dia: thirty, core: months } };
+    return { startMs, endMs, days, weeks, months, birthdays: birthdayList.length, birthdayList, max: { surprise: weeks, cheer: thirty, dia: thirty, core: months } };
 }
 
 function compute(c, p) {
@@ -412,7 +421,8 @@ function renderResult() {
             '주간 보상: ' + p.weeks + '주 × ' + REWARD.weeklyFreeDia + ' (길드 250 + 공유 100) = <b>' + fmt(r.free.weekly) + '</b>',
             '다이아 멤버십: 유효 ' + r.diaDays + '일 × ' + PACKS.dia.dailyFreeDia + ' = <b>' + fmt(r.free.membership) + '</b>',
             '핵심 업무 계획: ' + c.core + '회 × ' + fmt(PACKS.core.freeDia) + ' = <b>' + fmt(r.free.core) + '</b>',
-            '아이돌 생일: ' + p.birthdays + '명 × ' + REWARD.birthdayFreeDia + ' = <b>' + fmt(r.free.birthday) + '</b>'
+            '아이돌 생일: ' + p.birthdays + '명 × ' + REWARD.birthdayFreeDia + ' = <b>' + fmt(r.free.birthday) + '</b>' +
+                (p.birthdays ? '<br><span class="text-[10px] text-slate-400">' + p.birthdayList.join(' · ') + '</span>' : '')
         ]) +
         section('유료 다이아 ' + fmt(t.paidDia) + '개', [
             '응원 멤버십: ' + c.cheer + '회 × ' + fmt(PACKS.cheer.paidDia) + ' = <b>' + fmt(r.paid.cheer) + '</b>',
